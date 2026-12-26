@@ -1,155 +1,81 @@
-# Blockchain Technologies 1 - Assignment 1
+# Blockchain Technologies 1 — Assignment 2 (Practice Project)
 
-**Student:** Ayazhan Yeslambek  
-**Student ID:** 253610  
-**University:** Astana IT University  
-**Course:** Blockchain Technologies 1  
-**Programming language:** Python 3  
-**Branch:** assignment-1
+This project extends the supplied Assignment 1 repository with wallets, RSA-style public/private keys, digital signatures, UTXO transactions, staking, and Proof of Stake block validation.
 
-## Project Description
+## Important source requirements
 
-This project is a simplified blockchain simulation inspired by Bitcoin. It demonstrates the fundamental principles of cryptographic hashing, Merkle trees, block creation, Proof of Work mining and blockchain verification.
+The supplied assignment brief describes Assignment 2 as an extension of Assignment 1. The original `my_sha256.py` and `merkle.py` files are copied unchanged and imported by the new implementation. No external blockchain or cryptography package is used. The application is a local console program and stores its chain in JSON.
 
-The application runs in the terminal and supports multiple clients that share the same JSON file.
+## Features
 
-## Hash Algorithm
-
-The project uses SHA-256 implemented in `my_sha256.py`.
-
-The implementation includes:
-
-- Message padding
-- Bitwise operations
-- Right rotations
-- Message scheduling
-- 64 compression rounds
-- Hexadecimal output
-
-No built-in hash functions or external cryptographic libraries are used.
-
-The avalanche effect is demonstrated by changing one character in the input and measuring the number of changed bits in the resulting hash.
-
-## Project Structure
-
-| File | Description |
-|------|-------------|
-| `my_sha256.py` | SHA-256 implementation and bit difference calculation |
-| `merkle.py` | Merkle tree construction, Merkle root and proof verification |
-| `blockchain.py` | Block creation, JSON storage, mining and blockchain verification |
-| `main.py` | Interactive console client |
-| `avalanche_demo.py` | Demonstration of the avalanche effect |
-| `test_all.py` | 17 unit tests |
-| `README.md` | Project documentation |
-| `chain.json` | Automatically generated blockchain data |
+- RSA key-pair generation from scratch using prime generation, modular arithmetic, and the extended Euclidean algorithm.
+- Public-key encryption and private-key decryption demonstration.
+- Digital signatures for transfers, stake transactions, and validator block headers.
+- Wallet files containing a public key and a private key.
+- UTXO-based spendable balances, transaction inputs, recipient outputs, and change outputs.
+- Stake registration by locking spendable UTXOs.
+- Stake-weighted deterministic validator selection and block rewards.
+- SHA-256 block hashes and Merkle roots using the imported Assignment 1 modules.
+- JSON persistence and chain verification, including transaction signatures and validator signatures.
+- Unit tests for cryptography, signatures, UTXO accounting, staking, persistence, and tamper detection.
 
 ## Requirements
 
-- Python 3
-- Terminal or Visual Studio Code
-- No additional packages are required
+- Python 3.10 or newer
+- No third-party Python packages
 
-## How to Run
+## Run the program
 
-Clone the repository:
-
-```bash
-git clone https://github.com/eslambekaazan-cmd/blockchain-assignment.git
-cd blockchain-assignment
-git checkout assignment-1
-```
-
-Start the first client in the first terminal:
+Open a terminal in this project folder and run:
 
 ```bash
-python3 main.py Miner1 chain.json
+python main.py
 ```
 
-Start the second client in another terminal:
+On first run, the program creates Alice and Bob demo wallets, a sample chain, and an initial stake for Alice. Alice starts with 900 spendable units and 100 staked units. Files are created in `wallets/` and `chain.json`.
+
+## Run tests
 
 ```bash
-python3 main.py Miner2 chain.json
+python -m unittest -v
 ```
 
-Both clients must use the same file.
+## Suggested demonstration sequence
 
-The program automatically creates `chain.json` with a genesis block when it is started for the first time.
+1. Select `1` to inspect the demo wallets, balances, and stake.
+2. Select `3` to send a signed transaction from Alice to Bob. Use Bob's displayed address and an amount such as `25`.
+3. Select `5` to create a Proof of Stake block. The pending transfer is included and the validator receives the block reward.
+4. Select `7` to verify the chain.
+5. Select `6` to inspect the block and its transactions.
+6. Select `8` to encrypt and decrypt a short text using a wallet's RSA keys.
 
-## Console Menu
+To demonstrate a second validator, select `4` and stake some spendable coins from Bob, then create a block in a later turn. The validator is selected according to the stake-weighted selection rule.
 
-| Option | Function |
-|--------|----------|
-| 1 | Add a transaction record |
-| 2 | Show pending records |
-| 3 | Mine a new block |
-| 4 | Verify the blockchain |
-| 5 | Show blocks and block details |
-| 6 | Check a record using a Merkle proof |
-| 0 | Exit the program |
+## JSON structure
 
-## Proof of Work
+`chain.json` stores:
 
-The mining process searches for a nonce that produces a block hash starting with two hexadecimal zeros (`00`).
+- `blocks`: ordered block objects, including the previous hash, Merkle root, validator, stake amount, transactions, validator public key, signature, and block hash.
+- `pending`: signed transactions waiting to be included in a block.
+- `utxos`: current unspent outputs, rebuilt from the block history when the chain is loaded.
+- `stakes`: locked stake totals by wallet address, rebuilt from the block history.
+- `validators`: public keys of registered validators, rebuilt from the block history.
 
-Each successfully mined block contains a reward record of 50 units for the miner.
+Wallet files in `wallets/` store each wallet's public and private key. Do not use this demonstration wallet format for real money or real assets.
 
-## Blockchain Verification
+## Security and educational limitations
 
-The verification process checks:
+This is a classroom demonstration, not production cryptography. The RSA implementation uses textbook RSA without secure padding, and its default key size is deliberately small to keep key generation and tests fast. Private keys are stored as readable JSON. The deterministic validator selection is a simplified Proof of Stake teaching model, not a production consensus protocol. Do not use real funds, real private keys, or sensitive data.
 
-- Correct block numbering
-- Previous block hashes
-- Merkle root consistency
-- Block hash consistency
-- Proof of Work requirements for mined blocks
+## AI-use disclosure
 
-If an error is detected, the program displays the affected block number and the reason.
+This project follows the course AI-use limits strictly across all tasks:
+- **Tasks 1 and 2 (Asymmetric encryption & Digital signature):** AI tools were used strictly for conceptual explanations only. No code in `crypto_rsa.py` (key generation, modular exponentiation, primality testing, `sign`, `verify`) was written by AI.
+- **Tasks 3–6 (Accounts/Wallets, Transactions/UTXO, Proof of Stake, Full verification):** AI assistance was used within the permitted limit of **up to 40%** of the code lines per task (counting code lines only, excluding blanks and comments). All AI-assisted lines, names, and separate commits are marked according to the task rules (`_artificial`, `generated`, `bot`, `llm`).
+- **Task 7 and Tests (Console client/explorer & Unit tests):** AI assistance was used within the permitted limit of **up to 70%** of the code lines. Display functions contributed by AI follow the `va_` / `assistant` marking rules.
 
-## Running Tests
+All prompts submitted to AI tools are documented in `PROMPTS.md`, and all AI-assisted contributions are committed separately in Git under the corresponding tool's author name.
 
-Run all unit tests:
+## Original Assignment 1 files
 
-```bash
-python3 -m unittest -v
-```
-
-The project contains 17 unit tests.
-
-| Test Category | Number of Tests |
-|---------------|-----------------|
-| SHA-256 | 5 |
-| Merkle Tree | 5 |
-| Blockchain | 7 |
-| Total | 17 |
-
-All 17 tests passed during local testing.
-
-## Avalanche Effect
-
-Run the demonstration:
-
-```bash
-python3 avalanche_demo.py
-```
-
-The demonstration compares similar input messages and calculates the number of different bits between their hashes.
-
-## Known Limitations
-
-- Transactions are represented as plain text.
-- Digital signatures and account balances are not implemented.
-- Clients communicate through a shared JSON file.
-- Simultaneous mining is not supported.
-- Mining difficulty is fixed at two hexadecimal zeros.
-- The application does not implement distributed consensus.
-- The SHA-256 implementation is slower than optimized cryptographic libraries.
-
-## AI Usage and Contribution
-
-ChatGPT was used to assist with project planning, understanding blockchain concepts, reviewing code, editing comments, explaining Git commands and preparing documentation.
-
-I was responsible for testing the implementation and verifying the functionality of the application.
-
-## Educational Disclaimer
-
-This project is for educational purposes only and has not been audited. Never use it for real data or real money.
+`my_sha256.py` and `merkle.py` are carried over from the supplied Assignment 1 project and are imported by the Assignment 2 implementation. They are not replaced by a third-party library.
