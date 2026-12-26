@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 chain.json
 .DS_Store
+wallets/
+main_backup.py
